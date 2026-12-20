@@ -436,7 +436,77 @@ export function formatMarkdown(report: ValidationReport): string {
   return lines.join("\n");
 }
 
-export function formatSarif(report: ValidationReport, version = "0.1.0"): Record<string, unknown> {
+export function formatHtml(report: ValidationReport): string {
+  const esc = (s: string) =>
+    s
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  const color = (sev: Severity) =>
+    sev === "error" ? "#ef4444" : sev === "warning" ? "#f59e0b" : "#38bdf8";
+  const gradeColor =
+    report.score >= 90 ? "#22c55e" : report.score >= 70 ? "#f59e0b" : "#ef4444";
+
+  const rows = report.findings.length
+    ? report.findings
+        .map(
+          (f) => `<tr>
+  <td><span class="badge" style="background:${color(f.severity)}22;color:${color(f.severity)};border:1px solid ${color(f.severity)}55">${esc(f.severity.toUpperCase())}</span></td>
+  <td><code>${esc(f.ruleId)}</code></td>
+  <td><code>${esc(f.path)}</code></td>
+  <td>${esc(f.message)}</td>
+</tr>`
+        )
+        .join("\n")
+    : `<tr><td colspan="4" style="text-align:center;color:#94a3b8;padding:24px">No issues found.</td></tr>`;
+
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>agentcard Report</title>
+<style>
+  body { margin:0; font-family:ui-sans-serif,system-ui,-apple-system,sans-serif; background:#0b1120; color:#e2e8f0; padding:32px; }
+  .wrap { max-width:1040px; margin:0 auto; }
+  h1 { margin:0 0 6px; font-size:24px; }
+  .sub { color:#94a3b8; margin-bottom:24px; font-size:14px; }
+  .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:12px; margin-bottom:24px; }
+  .card { background:#111827; border:1px solid #1e293b; border-radius:10px; padding:14px 16px; }
+  .card .k { font-size:12px; color:#94a3b8; text-transform:uppercase; letter-spacing:.04em; }
+  .card .v { font-size:24px; font-weight:700; margin-top:4px; }
+  table { width:100%; border-collapse:collapse; background:#111827; border:1px solid #1e293b; border-radius:10px; overflow:hidden; font-size:13px; }
+  th, td { text-align:left; padding:10px 12px; border-bottom:1px solid #1e293b; vertical-align:top; }
+  th { background:#0f172a; color:#94a3b8; font-weight:600; }
+  code { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; background:#1e293b; padding:2px 5px; border-radius:4px; font-size:12px; }
+  .badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:600; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>agentcard Security & Schema Report</h1>
+  <div class="sub"><code>${esc(report.file)}</code></div>
+  <div class="cards">
+    <div class="card"><div class="k">Score</div><div class="v" style="color:${gradeColor}">${report.score}/100</div></div>
+    <div class="card"><div class="k">Grade</div><div class="v" style="color:${gradeColor}">${report.grade}</div></div>
+    <div class="card"><div class="k">Skills</div><div class="v">${report.summary.skills}</div></div>
+    <div class="card"><div class="k">Errors</div><div class="v" style="color:#ef4444">${report.summary.errors}</div></div>
+    <div class="card"><div class="k">Warnings</div><div class="v" style="color:#f59e0b">${report.summary.warnings}</div></div>
+    <div class="card"><div class="k">Info</div><div class="v" style="color:#38bdf8">${report.summary.info}</div></div>
+  </div>
+  <table>
+    <thead><tr><th>Severity</th><th>Rule</th><th>Path</th><th>Message</th></tr></thead>
+    <tbody>
+${rows}
+    </tbody>
+  </table>
+</div>
+</body>
+</html>`;
+}
+
+export function formatSarif(report: ValidationReport, version = "0.2.0"): Record<string, unknown> {
   const rules = new Map<string, { id: string; shortDescription: { text: string } }>();
   for (const f of report.findings) {
     if (!rules.has(f.ruleId)) {

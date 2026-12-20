@@ -1,6 +1,6 @@
 {
   "name": "@farryq/agentcard",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Zero-dependency A2A Agent Card (agent.json) validator, security linter & scaffolder for CI/CD (checks required metadata, HTTPS, authentication schemes, skills, MIME types & SARIF 2.1.0).",
   "type": "module",
   "license": "MIT",

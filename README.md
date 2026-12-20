@@ -11,9 +11,10 @@ npx @farryq/agentcard --demo
 # Scaffold a 100/100 Grade A starter A2A Agent Card
 npx @farryq/agentcard init --out agent.json --name my-research-agent
 
-# Validate in CI with Markdown or SARIF 2.1.0 output
-npx @farryq/agentcard check agent.json --ci --format markdown
-npx @farryq/agentcard check agent.json --format sarif > agentcard.sarif
+# Validate in CI with Markdown, dark HTML, or SARIF 2.1.0 output
+npx @farryq/agentcard check agent.json --ci --min-score 90 --format markdown
+npx @farryq/agentcard check agent.json --html --out agentcard.html
+npx @farryq/agentcard check agent.json --format sarif --out agentcard.sarif
 ```
 
 ## GitHub Actions

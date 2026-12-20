@@ -4,6 +4,7 @@ export {
   validateAgentCard,
   formatText,
   formatMarkdown,
+  formatHtml,
   formatSarif,
   type Severity,
   type AgentCardSkill,
