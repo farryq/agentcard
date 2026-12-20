@@ -1,5 +1,9 @@
 # @farryq/agentcard
 
+[![npm version](https://img.shields.io/npm/v/@farryq/agentcard.svg)](https://www.npmjs.com/package/@farryq/agentcard)
+[![CI](https://github.com/farryq/agentcard/actions/workflows/ci.yml/badge.svg)](https://github.com/farryq/agentcard/actions)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 Zero-dependency A2A Agent Card (`/.well-known/agent.json`) validator, security linter & scaffolder for CI/CD.
 
 ## Quick Start
@@ -26,6 +30,12 @@ npx @farryq/agentcard check agent.json --format sarif --out agentcard.sarif
     fail-on-error: "true"
     sarif-file: agentcard.sarif
 ```
+
+## Related Tools
+
+- [`@farryq/evalcov`](https://github.com/farryq/evalcov) — AI Agent tool & skill eval coverage analyzer
+- [`@farryq/promptvar`](https://github.com/farryq/promptvar) — Prompt template variable contract checker & renderer
+- [`@farryq/promptpack`](https://github.com/farryq/promptpack) — Deterministic prompt bundle compiler & SHA-256 lock
 
 ## License
 
