@@ -1,0 +1,61 @@
+name: "agentcard — A2A Agent Card Validator"
+description: "Validate and security-lint A2A agent.json cards with SARIF 2.1.0 and Markdown PR summaries."
+author: "farryq"
+branding:
+  icon: "credit-card"
+  color: "green"
+
+inputs:
+  file:
+    description: "Path to A2A agent.json card file"
+    required: true
+  fail-on-error:
+    description: "Fail the workflow if errors are detected (true/false)"
+    required: false
+    default: "true"
+  sarif-file:
+    description: "Optional output path for SARIF 2.1.0 report"
+    required: false
+    default: ""
+  markdown-summary:
+    description: "Append Markdown report to GITHUB_STEP_SUMMARY (true/false)"
+    required: false
+    default: "true"
+
+outputs:
+  score:
+    description: "Agent Card quality score (0-100)"
+    value: ${{ steps.run.outputs.score }}
+  errors:
+    description: "Number of errors detected"
+    value: ${{ steps.run.outputs.errors }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Run agentcard
+      id: run
+      shell: bash
+      run: |
+        set +e
+        ARGS=(check "${{ inputs.file }}")
+        if [ "${{ inputs.fail-on-error }}" = "true" ]; then
+          ARGS+=(--ci)
+        fi
+
+        JSON_OUT=$(npx -y @farryq/agentcard "${ARGS[@]}" --format json)
+        EXIT_CODE=$?
+        SCORE=$(echo "$JSON_OUT" | node -e "const d=JSON.parse(require('fs').readFileSync(0,'utf8')); console.log(d.score);")
+        ERRORS=$(echo "$JSON_OUT" | node -e "const d=JSON.parse(require('fs').readFileSync(0,'utf8')); console.log(d.summary.errors);")
+        echo "score=$SCORE" >> "$GITHUB_OUTPUT"
+        echo "errors=$ERRORS" >> "$GITHUB_OUTPUT"
+
+        if [ "${{ inputs.markdown-summary }}" = "true" ]; then
+          npx -y @farryq/agentcard check "${{ inputs.file }}" --format markdown >> "$GITHUB_STEP_SUMMARY" || true
+        fi
+
+        if [ -n "${{ inputs.sarif-file }}" ]; then
+          npx -y @farryq/agentcard check "${{ inputs.file }}" --format sarif > "${{ inputs.sarif-file }}" || true
+        fi
+
+        exit $EXIT_CODE

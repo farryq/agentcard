@@ -1,0 +1,59 @@
+{
+  "name": "@farryq/agentcard",
+  "version": "0.1.0",
+  "description": "Zero-dependency A2A Agent Card (agent.json) validator, security linter & scaffolder for CI/CD (checks required metadata, HTTPS, authentication schemes, skills, MIME types & SARIF 2.1.0).",
+  "type": "module",
+  "license": "MIT",
+  "author": "farryq",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/farryq/agentcard.git"
+  },
+  "homepage": "https://github.com/farryq/agentcard#readme",
+  "bugs": {
+    "url": "https://github.com/farryq/agentcard/issues"
+  },
+  "keywords": [
+    "a2a",
+    "agent-card",
+    "agent-to-agent",
+    "ai-agent",
+    "validator",
+    "linter",
+    "security",
+    "sarif",
+    "cli",
+    "github-action"
+  ],
+  "bin": {
+    "agentcard": "dist/cli.js"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsup",
+    "test": "vitest run",
+    "prepublishOnly": "npm run typecheck && npm run build && npm run test"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsup": "^8.3.5",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  }
+}
